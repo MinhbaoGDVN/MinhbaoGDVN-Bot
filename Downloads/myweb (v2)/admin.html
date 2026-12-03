@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Admin</title>
+<style>
+:root{--bg:#f5f7fb;--pn:#fff;--ln:#dde3f0;--tx:#161c2d;--mu:#5d6781;--ac:#5b8cff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1320;--pn:#161c2d;--ln:#263050;--tx:#e7ebf5;--mu:#97a2bd}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px 120px}
+label{display:block;margin:12px 0 4px;color:var(--mu);font-size:.85rem}
+input,textarea{width:100%;padding:8px 10px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);color:var(--tx);font:inherit}
+textarea{min-height:90px}input[type=color]{height:38px;padding:2px;width:80px}
+fieldset{border:1px solid var(--ln);border-radius:8px;margin:8px 0;padding:4px 12px 12px;background:var(--pn)}
+button{padding:8px 14px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);color:var(--tx);font:inherit;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+h3{margin:28px 0 0}.row{display:flex;gap:8px;margin-top:8px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:var(--pn);border-top:1px solid var(--ln);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:center}
+</style></head><body><main>
+<h1>Admin</h1>
+<div id="login">
+<label>Repo (user/repo)</label><input id="repo">
+<label>GitHub token (fine-grained, quyền Contents: Read and write, chỉ cho repo này)</label><input id="tok" type="password">
+<div class="row"><button class="p" id="load">Đăng nhập & tải dữ liệu</button></div>
+</div>
+<div id="form"></div>
+</main>
+<div id="bar" hidden><span id="msg"></span><button class="p" id="save">Lưu & deploy</button></div>
+<script>
+const $=s=>document.querySelector(s);let data,sha;
+$('#repo').value=localStorage.repo||'MinhbaoGDVN/MinhbaoGDVN';$('#tok').value=localStorage.tok||'';
+const say=t=>$('#msg').textContent=t;
+const api=(m,b)=>fetch(`https://api.github.com/repos/${$('#repo').value}/contents/data.json`+(m=='GET'?'?ref=main&t='+Date.now():''),
+ {method:m,headers:{Authorization:'Bearer '+$('#tok').value,Accept:'application/vnd.github+json'},body:b&&JSON.stringify(b)});
+const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+const enc=s=>btoa(unescape(encodeURIComponent(s)));
+const mk=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
+function input(o,k,box){const v=o[k];box.append(mk('label',k));
+ const long=Array.isArray(v)||k=='about';const i=mk(long?'textarea':'input');
+ if(k=='accent')i.type='color';
+ i.value=Array.isArray(v)?v.join('\n'):v;
+ i.oninput=()=>o[k]=Array.isArray(v)?i.value.split('\n').map(s=>s.trim()).filter(Boolean):i.value;
+ box.append(i)}
+function list(o,k,box){box.append(mk('h3',k));const wrap=mk('div');box.append(wrap);
+ const draw=()=>{wrap.replaceChildren();o[k].forEach((it,n)=>{const f=mk('fieldset');
+  Object.keys(it).forEach(p=>input(it,p,f));
+  const r=mk('div');r.className='row';
+  const up=mk('button','↑');up.onclick=()=>{if(n){[o[k][n-1],o[k][n]]=[o[k][n],o[k][n-1]];draw()}};
+  const del=mk('button','Xóa');del.onclick=()=>{o[k].splice(n,1);draw()};
+  r.append(up,del);f.append(r);wrap.append(f)});
+  const add=mk('button','+ Thêm');add.onclick=()=>{const t={};Object.keys(o[k][0]||{name:'',url:''}).forEach(p=>t[p]='');o[k].push(t);draw()};
+  wrap.append(add)};draw()}
+function render(){const f=$('#form');f.replaceChildren();
+ Object.keys(data).forEach(k=>{const v=data[k];
+  if(Array.isArray(v)&&v.length&&typeof v[0]=='object')list(data,k,f);else input(data,k,f)})}
+$('#load').onclick=async()=>{localStorage.repo=$('#repo').value;localStorage.tok=$('#tok').value;
+ const r=await api('GET');if(!r.ok){alert('Lỗi '+r.status+': kiểm tra repo/token');return}
+ const j=await r.json();sha=j.sha;data=JSON.parse(dec(j.content));
+ $('#login').hidden=true;$('#bar').hidden=false;say('Đã tải.');render()};
+$('#save').onclick=async()=>{say('Đang lưu...');
+ const r=await api('PUT',{message:'update data via admin',branch:'main',sha,content:enc(JSON.stringify(data,null,2)+'\n')});
+ if(!r.ok){say('Lỗi '+r.status+' (nếu 409: tải lại trang rồi sửa lại)');return}
+ sha=(await r.json()).content.sha;say('Đã lưu. Vercel deploy mất ~30 giây.')};
+</script></body></html>

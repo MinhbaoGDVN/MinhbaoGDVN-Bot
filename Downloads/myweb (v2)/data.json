@@ -1,0 +1,85 @@
+{
+  "name": "MinhbaoGDVN",
+  "tagline": "Developer • Gamer • Builder",
+  "team": "MBS Inc",
+  "accent": "#5b8cff",
+  "background": "background.webp",
+  "avatar": "favicon.png",
+  "about": "Lập trình viên ở Hồ Chí Minh, làm game, plugin Minecraft và các công cụ nhỏ. Cùng team MBS Inc xây dựng project.",
+  "info": [
+    "Ho Chi Minh - Viet Nam",
+    "Lập trình viên cơ bản",
+    "Sử dụng Win 10"
+  ],
+  "skills": [
+    "HTML",
+    "JavaScript",
+    "Unity",
+    "JavaMC",
+    "PaperMC",
+    "Lua",
+    "C#",
+    "Python",
+    "CMD / PS",
+    "C++",
+    "VM"
+  ],
+  "gaming": [
+    "MC Bedwars",
+    "Roblox",
+    "GD Creator"
+  ],
+  "projects": [
+    {
+      "name": "SpeedRClock",
+      "desc": "",
+      "url": "",
+      "image": ""
+    },
+    {
+      "name": "This page",
+      "desc": "Trang thông tin cá nhân này.",
+      "url": "https://minhbaogdvn.vercel.app",
+      "image": ""
+    },
+    {
+      "name": "MB Quiz Vietnamese",
+      "desc": "",
+      "url": "",
+      "image": ""
+    },
+    {
+      "name": "MBS Inc Website",
+      "desc": "",
+      "url": "",
+      "image": ""
+    },
+    {
+      "name": "ModIn",
+      "desc": "",
+      "url": "",
+      "image": ""
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/MinhbaoGDVN"
+    },
+    {
+      "label": "Discord: MinhbaoGDVN",
+      "url": ""
+    }
+  ],
+  "contact": [
+    {
+      "label": "minhbaom45@gmail.com",
+      "url": "mailto:minhbaom45@gmail.com"
+    },
+    {
+      "label": "mbsvnofficial@gmail.com",
+      "url": "mailto:mbsvnofficial@gmail.com"
+    }
+  ],
+  "footer": "© 2026 MinhbaoGDVN and MBS TEAM - MIT License."
+}

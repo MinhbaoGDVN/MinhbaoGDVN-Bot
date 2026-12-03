@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MinhbaoGDVN</title><link rel="icon" href="favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fb;--pn:#fff;--ln:#dde3f0;--tx:#161c2d;--mu:#5d6781;--ac:#5b8cff}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1320;--pn:#161c2d;--ln:#263050;--tx:#e7ebf5;--mu:#97a2bd}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 'Be Vietnam Pro',system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--pn);border-bottom:1px solid var(--ln);z-index:5}
+.bar{max-width:960px;margin:auto;padding:0 20px;display:flex;align-items:center;gap:24px;overflow-x:auto}
+.logo{font-weight:800;white-space:nowrap}nav{display:flex;gap:4px}
+nav a{padding:16px 12px;color:var(--mu);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;font-weight:600}
+nav a.on{color:var(--tx);border-color:var(--ac)}nav a:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+main{max-width:960px;margin:auto;padding:48px 20px}
+h1{font-size:clamp(2.2rem,7vw,4rem);line-height:1.05;margin:0 0 8px;font-weight:800}
+.sub{color:var(--mu);margin:0 0 32px;font-size:1.1rem}
+h2{font-size:1.1rem;margin:32px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:block;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:16px;color:inherit;text-decoration:none}
+a.card:hover{border-color:var(--ac)}.card b{display:block}.card span{color:var(--mu);font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:8px}.tags i{font-style:normal;background:var(--pn);border:1px solid var(--ln);border-radius:99px;padding:4px 14px;font-size:.95rem}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),var(--bg) 90%),var(--bgimg) center/cover}
+.th{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;margin-bottom:12px}.av{width:72px;height:72px;border-radius:12px;margin-bottom:16px;object-fit:cover}.lg{width:24px;height:24px;border-radius:6px;vertical-align:-6px;margin-right:8px}
+footer{max-width:960px;margin:auto;padding:24px 20px;color:var(--mu);font-size:.9rem;border-top:1px solid var(--ln)}
+</style></head><body>
+<header><div class="bar"><div class="logo" id="logo"></div><nav id="nav"></nav></div></header>
+<main id="m"></main><footer id="ft"></footer>
+<script>
+const TABS=['Trang chủ','Dự án','Kỹ năng','Links','Liên hệ'];let D;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const add=(p,...k)=>(k.forEach(x=>p.append(x)),p);
+const img=(s,c)=>{const i=el('img',c);i.src=s;i.alt='';i.loading='lazy';return i};
+const tags=a=>add(el('div','tags'),...a.map(x=>el('i',0,x)));
+const sec=(t,n)=>add(el('div'),el('h2',0,t),n);
+const card=o=>{const e=o.url?el('a','card'):el('div','card');if(o.url){e.href=o.url;e.target='_blank';e.rel='noopener'}
+ if(o.image)e.append(img(o.image,'th'));add(e,el('b',0,o.name||o.label));if(o.desc)e.append(el('span',0,o.desc));return e};
+const cards=a=>add(el('div','grid'),...a.map(card));
+const V={
+ 0:()=>[...(D.avatar?[img(D.avatar,'av')]:[]),el('h1',0,D.name),el('p','sub',D.tagline+(D.team?' · '+D.team:'')),el('p',0,D.about),sec('Thông tin',tags(D.info)),sec('Gaming',tags(D.gaming))],
+ 1:()=>[sec('Dự án',cards(D.projects))],
+ 2:()=>[sec('Kỹ năng',tags(D.skills))],
+ 3:()=>[sec('Links',cards(D.links))],
+ 4:()=>[sec('Liên hệ',cards(D.contact))]};
+function show(){const i=Math.max(0,TABS.indexOf(decodeURIComponent(location.hash.slice(1))));
+ document.querySelectorAll('nav a').forEach((a,j)=>a.classList.toggle('on',i==j));
+ const m=document.getElementById('m');m.replaceChildren(...V[i]())}
+fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;
+ document.documentElement.style.setProperty('--ac',d.accent||'#5b8cff');
+ document.title=d.name;if(d.background)document.body.style.setProperty('--bgimg','url("'+encodeURI(d.background)+'")');
+ if(d.avatar)logo.append(img(d.avatar,'lg'));logo.append(d.name);ft.textContent=d.footer||'';
+ TABS.forEach(t=>{const a=el('a',0,t);a.href='#'+encodeURIComponent(t);nav.append(a)});
+ addEventListener('hashchange',show);show()})
+ .catch(()=>m.textContent='Không tải được data.json');
+</script></body></html>
